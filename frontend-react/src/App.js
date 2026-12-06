@@ -1,11 +1,10 @@
-import React, { useState } from 'react';import axios from 'axios';
-
+﻿import React, { useState } from 'react';
+import axios from 'axios';
 
 function App() {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([
-    { sender: 'ai', text: 'Hello! Your AI website is live. Type anything below to test.' }
-
+    { sender: 'ai', text: 'Hello! Your AI website is live. Type anything below to get started.' }
   ]);
   const [loading, setLoading] = useState(false);
 
@@ -19,84 +18,53 @@ function App() {
     setLoading(true);
 
     try {
-     const response = await axios.post('https://onrender.com', {
-
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: currentInput }),
+      const response = await axios.post('https://onrender.com', {
+        text: currentInput
       });
-      const data = await response.json();
-      setMessages((prev) => [...prev, { sender: 'ai', text: data.reply }]);
-
+      const aiReply = response.data.reply || response.data.response || JSON.stringify(response.data);
+      setMessages((prev) => [...prev, { sender: 'ai', text: aiReply }]);
     } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        { sender: 'ai', text: '❌ Error: Could not connect to the backend server.' }
-
-      ]);
+      setMessages((prev) => [...prev, { sender: 'ai', text: 'Server is waking up, please wait 30 seconds and try again.' }]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter') handleSend();
   };
 
   return (
-    <div style={{ backgroundColor: '#f0f2f5', minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: 'Segoe UI, sans-serif' }}>
-      <div style={{ width: '100%', maxWidth: '700px', backgroundColor: '#fff', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '85vh' }}>
-        
-        {/* Website Header */}
-        <div style={{ backgroundColor: '#1e293b', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '20px' }}>🚀 Enterprise AI Platform</h2>
-            <small style={{ color: '#94a3b8' }}>24/7 Intelligent AI Assistant & Business Automation Cloud</small>
+    <div style={{ maxWidth: '750px', margin: '40px auto', fontFamily: 'Arial, sans-serif', padding: '20px' }}>
+      <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+        <h1 style={{ color: '#0f172a', marginBottom: '5px' }}>Enterprise AI Platform</h1>
+        <small style={{ color: '#94a3b8' }}>24/7 Intelligent AI Assistant & Business Automation Cloud</small>
+      </div>
 
-          </div>
-          <span style={{ backgroundColor: '#22c55e', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>● Live</span>
-        </div>
-
-        {/* Chat Area */}
-        <div style={{ flex: 1, padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {messages.map((msg, index) => (
-            <div key={index} style={{
-              alignSelf: msg.sender === 'user' ? 'flex-end' : 'flex-start',
-              backgroundColor: msg.sender === 'user' ? '#2563eb' : '#f1f5f9',
-              color: msg.sender === 'user' ? '#fff' : '#0f172a',
-              padding: '12px 16px',
-              borderRadius: '14px',
-              maxWidth: '75%',
-              lineHeight: '1.5',
-              boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-            }}>
+      <div style={{ border: '1px solid #cbd5e1', borderRadius: '10px', height: '400px', overflowY: 'auto', padding: '15px', backgroundColor: '#f8fafc', marginBottom: '15px' }}>
+        {messages.map((msg, index) => (
+          <div key={index} style={{ marginBottom: '12px', textAlign: msg.sender === 'user' ? 'right' : 'left' }}>
+            <span style={{ display: 'inline-block', padding: '10px 14px', borderRadius: '8px', backgroundColor: msg.sender === 'user' ? '#2563eb' : '#e2e8f0', color: msg.sender === 'user' ? '#ffffff' : '#0f172a', maxWidth: '80%' }}>
               <strong>{msg.sender === 'user' ? 'You: ' : '🤖 AI: '}</strong>
               {msg.text}
-            </div>
-          ))}
-        
-{loading && <div style={{ color: '#64748b', fontStyle: 'italic' }}>🤖 AI is thinking...</div>}
+            </span>
+          </div>
+        ))}
+        {loading && <div style={{ color: '#64748b', fontStyle: 'italic' }}>🤖 AI is thinking...</div>}
+      </div>
 
-        </div>
-
-        {/* Input Box */}
-        <div style={{ padding: '16px', borderTop: '1px solid #e2e8f0', display: 'flex', gap: '10px', backgroundColor: '#f8fafc' }}>
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyPress}
-            placeholder="Type your question or message here and press Enter..."
-            style={{ flex: 1, padding: '12px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '15px', outline: 'none' }}
-          />
-          <button
-            onClick={handleSend}
-            disabled={loading}
-            style={{ backgroundColor: '#2563eb', color: '#fff', border: 'none', padding: '12px 24px', borderRadius: '8px', fontSize: '15px', fontWeight: 'bold', cursor: 'pointer' }}
-          >
-            {loading ? 'Sending...' : 'Send'}
-
-          </button>
-        </div>
-
+      <div style={{ display: 'flex', gap: '10px' }}>
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+          placeholder="Ask AI anything..."
+          style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '16px' }}
+        />
+        <button
+          onClick={handleSend}
+          disabled={loading}
+          style={{ padding: '12px 24px', borderRadius: '8px', border: 'none', backgroundColor: '#2563eb', color: 'white', fontSize: '16px', cursor: 'pointer' }}
+        >
+          Send
+        </button>
       </div>
     </div>
   );

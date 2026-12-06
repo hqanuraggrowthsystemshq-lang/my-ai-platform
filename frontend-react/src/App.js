@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState } from 'react';import axios from 'axios';
+
 
 function App() {
   const [input, setInput] = useState('');
@@ -18,7 +19,7 @@ function App() {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:8080/api/process', {
+     const response = await axios.post('https://onrender.com', {
 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -18,7 +18,8 @@ function App() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8080/api/process', {
+      const response = await axios.post('http://localhost:8080/api/process', {
+
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: currentInput }),
@@ -48,7 +49,8 @@ function App() {
         <div style={{ backgroundColor: '#1e293b', color: '#fff', padding: '18px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
             <h2 style={{ margin: 0, fontSize: '20px' }}>🚀 Enterprise AI Platform</h2>
-            <small style={{ color: '#94a3b8' }}>Frontend: React | Backend: Java Spring Boot | AI: Python FastAPI</small>
+            <small style={{ color: '#94a3b8' }}>24/7 Intelligent AI Assistant & Business Automation Cloud</small>
+
           </div>
           <span style={{ backgroundColor: '#22c55e', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold' }}>● Live</span>
         </div>
@@ -66,11 +68,13 @@ function App() {
               lineHeight: '1.5',
               boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
             }}>
-              <strong>{msg.sender === 'user' ? 'आप: ' : '🤖 AI: '}</strong>
+              <strong>{msg.sender === 'user' ? 'You: ' : '🤖 AI: '}</strong>
               {msg.text}
             </div>
           ))}
-          {loading && <div style={{ color: '#64748b', fontStyle: 'italic' }}>🤖 Java और Python से जवाब आ रहा है...</div>}
+        
+{loading && <div style={{ color: '#64748b', fontStyle: 'italic' }}>🤖 AI is thinking...</div>}
+
         </div>
 
         {/* Input Box */}
